@@ -1,0 +1,6 @@
+{
+  "name": "Band 850",
+  "description": "Daily TOEIC practice tests, listening and reading drills, and spaced-repetition vocabulary flashcards designed to help you reach 850 points.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

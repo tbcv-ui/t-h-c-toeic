@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile storing TOEIC 850 goals, streak metrics, and estimated scores without exposing email PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name",
+          "maxLength": 100
+        },
+        "targetScore": {
+          "type": "integer",
+          "description": "Target TOEIC total scaled score (default 850, range 10-990)"
+        },
+        "dailyGoalQuestions": {
+          "type": "integer",
+          "description": "Daily target practice questions"
+        },
+        "dailyGoalCards": {
+          "type": "integer",
+          "description": "Daily target vocabulary flashcards"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive study days"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "description": "Last completed study day in YYYY-MM-DD",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "targetScore",
+        "dailyGoalQuestions",
+        "dailyGoalCards",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Immutable record of a completed daily TOEIC practice test attempt.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "listeningCorrect": {
+          "type": "integer"
+        },
+        "listeningTotal": {
+          "type": "integer"
+        },
+        "readingCorrect": {
+          "type": "integer"
+        },
+        "readingTotal": {
+          "type": "integer"
+        },
+        "scaledListening": {
+          "type": "integer"
+        },
+        "scaledReading": {
+          "type": "integer"
+        },
+        "scaledTotal": {
+          "type": "integer"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "answers": {
+          "type": "object",
+          "description": "Map of question ID to selected option index"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "testId",
+        "testTitle",
+        "dateKey",
+        "totalQuestions",
+        "correctCount",
+        "listeningCorrect",
+        "listeningTotal",
+        "readingCorrect",
+        "readingTotal",
+        "scaledListening",
+        "scaledReading",
+        "scaledTotal",
+        "durationSeconds",
+        "answers",
+        "createdAt"
+      ]
+    },
+    "FlashcardProgress": {
+      "title": "FlashcardProgress",
+      "description": "SM-2 spaced-repetition state for a single TOEIC vocabulary card.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "repetitions": {
+          "type": "integer"
+        },
+        "intervalDays": {
+          "type": "number"
+        },
+        "easeFactor": {
+          "type": "number"
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "learning", "review", "mastered"]
+        },
+        "lastGrade": {
+          "type": "string",
+          "enum": ["again", "hard", "good", "easy"]
+        },
+        "lapses": {
+          "type": "integer"
+        },
+        "totalReviews": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "cardId",
+        "repetitions",
+        "intervalDays",
+        "easeFactor",
+        "dueDate",
+        "status",
+        "lastGrade",
+        "lapses",
+        "totalReviews",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped learner profile and daily study target settings."
+    },
+    "/users/{userId}/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Immutable daily TOEIC practice test results for the owning learner."
+    },
+    "/users/{userId}/flashcardProgress/{cardId}": {
+      "schema": { "$ref": "#/entities/FlashcardProgress" },
+      "description": "Per-card SM-2 spaced repetition scheduling state for the owning learner."
+    }
+  }
+}
